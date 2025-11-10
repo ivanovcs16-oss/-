@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Отзывник - Форум для обмена мнениями о сайтах</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --background-color: #f5f7fa;
+            --card-color: #ffffff;
+            --text-color: #2c3e50;
+            --light-text: #7f8c8d;
+            --border-color: #e1e8ed;
+            --success-color: #27ae60;
+            --warning-color: #e67e22;
+            --error-color: #e74c3c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+
+        nav ul li a, .auth-buttons button {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        nav ul li a:hover, .auth-buttons button:hover {
+            color: var(--accent-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.5rem;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 2rem 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        .page-title {
+            margin-bottom: 2rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .reviews-section {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .reviews-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .filter-sidebar {
+            background-color: var(--card-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+
+        .filter-title {
+            margin-bottom: 1rem;
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .filter-group select, .filter-group input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--error-color);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-small {
+            padding: 0.3rem 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .reviews-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .review-card {
+            background-color: var(--card-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .review-site {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .review-site a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        .review-site a:hover {
+            text-decoration: underline;
+        }
+
+        .review-rating {
+            display: flex;
+            align-items: center;
+        }
+
+        .rating-stars {
+            color: #f1c40f;
+            margin-right: 0.5rem;
+        }
+
+        .review-content {
+            margin-bottom: 1rem;
+        }
+
+        .review-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+
+        .review-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            background-color: var(--background-color);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .add-review-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 100;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-color);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--light-text);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .rating-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .rating-star {
+            font-size: 1.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .rating-star.selected {
+            color: #f1c40f;
+        }
+
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: rgba(39, 174, 96, 0.1);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .alert-error {
+            background-color: rgba(231, 76, 60, 0.1);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+
+        footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .footer-section {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: #ecf0f1;
+            text-decoration: none;
+        }
+
+        .footer-section a:hover {
+            text-decoration: underline;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            color: #bdc3c7;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 500;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 0 auto;
+            background-color: var(--card-color);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .auth-title {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .auth-switch a {
+            color: var(--accent-color);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        .user-reviews {
+            margin-top: 2rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--light-text);
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .profile-section {
+            background-color: var(--card-color);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1.5rem;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .profile-info h2 {
+            margin-bottom: 0.5rem;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background-color: var(--background-color);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--light-text);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Отзывник</div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active" data-tab="reviews">Отзывы</a></li>
+                        <li><a href="#" data-tab="about">О проекте</a></li>
+                        <li><a href="#" data-tab="rules">Правила</a></li>
+                        <li class="auth-buttons" id="auth-buttons">
+                            <button id="login-btn">Войти</button>
+                            <button id="register-btn" class="btn btn-outline">Регистрация</button>
+                        </li>
+                        <li class="user-info" id="user-info" style="display: none;">
+                            <div class="user-avatar" id="user-avatar"></div>
+                            <span id="username"></span>
+                            <button id="profile-btn" class="btn btn-outline" style="margin-left: 1rem;">Личный кабинет</button>
+                            <button id="logout-btn" class="btn btn-outline" style="margin-left: 0.5rem;">Выйти</button>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="reviews">Все отзывы</div>
+            <div class="tab" data-tab="my-reviews">Мои отзывы</div>
+            <div class="tab" data-tab="profile" id="profile-tab" style="display: none;">Личный кабинет</div>
+        </div>
+
+        <div class="tab-content active" id="reviews-tab">
+            <h1 class="page-title">Отзывы о сайтах</h1>
+            
+            <div class="reviews-section">
+                <aside class="filter-sidebar">
+                    <h3 class="filter-title">Фильтры</h3>
+                    
+                    <div class="filter-group">
+                        <label for="category">Категория</label>
+                        <select id="category">
+                            <option value="">Все категории</option>
+                            <option value="ecommerce">Электронная коммерция</option>
+                            <option value="social">Социальные сети</option>
+                            <option value="news">Новостные порталы</option>
+                            <option value="education">Образовательные</option>
+                            <option value="entertainment">Развлекательные</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="rating">Минимальный рейтинг</label>
+                        <select id="rating">
+                            <option value="0">Любой рейтинг</option>
+                            <option value="3">3 звезды и выше</option>
+                            <option value="4">4 звезды и выше</option>
+                            <option value="5">Только 5 звезд</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="search">Поиск по названию</label>
+                        <input type="text" id="search" placeholder="Введите название сайта">
+                    </div>
+                    
+                    <button class="btn btn-block" id="apply-filters">Применить фильтры</button>
+                    <button class="btn btn-block" id="reset-filters" style="margin-top: 0.5rem; background-color: var(--light-text);">Сбросить</button>
+                </aside>
+                
+                <div class="reviews-container" id="reviews-container">
+                    <!-- Отзывы будут загружаться здесь -->
+                </div>
+            </div>
+            
+            <div class="add-review-btn" id="add-review-btn">+</div>
+        </div>
+
+        <div class="tab-content" id="my-reviews-tab">
+            <h1 class="page-title">Мои отзывы</h1>
+            <div class="reviews-container" id="my-reviews-container">
+                <!-- Мои отзывы будут загружаться здесь -->
+            </div>
+        </div>
+
+        <div class="tab-content" id="profile-tab">
+            <h1 class="page-title">Личный кабинет</h1>
+            
+            <div class="profile-section">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="profile-avatar">U</div>
+                    <div class="profile-info">
+                        <h2 id="profile-username">Пользователь</h2>
+                        <p id="profile-email">user@example.com</p>
+                        <p>Дата регистрации: <span id="profile-reg-date">01.01.2023</span></p>
+                    </div>
+                </div>
+                
+                <div class="profile-stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-reviews">0</div>
+                        <div class="stat-label">Отзывов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-avg-rating">0</div>
+                        <div class="stat-label">Средний рейтинг</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-popular-tag">-</div>
+                        <div class="stat-label">Популярный тег</div>
+                    </div>
+                </div>
+            </div>
+            
+            <h2 style="margin-bottom: 1rem;">Мои отзывы</h2>
+            <div class="reviews-container" id="profile-reviews-container">
+                <!-- Отзывы в личном кабинете будут загружаться здесь -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Модальное окно для добавления отзыва -->
+    <div class="modal" id="review-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Добавить отзыв</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="alert alert-success" id="success-alert">Отзыв успешно добавлен!</div>
+            <div class="alert alert-error" id="error-alert">Пожалуйста, заполните все обязательные поля.</div>
+            
+            <form id="review-form">
+                <div class="form-group">
+                    <label for="site-name">Название сайта *</label>
+                    <input type="text" id="site-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="site-url">URL сайта *</label>
+                    <input type="url" id="site-url" placeholder="https://example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="site-category">Категория *</label>
+                    <select id="site-category" required>
+                        <option value="">Выберите категорию</option>
+                        <option value="ecommerce">Электронная коммерция</option>
+                        <option value="social">Социальные сети</option>
+                        <option value="news">Новостные порталы</option>
+                        <option value="education">Образовательные</option>
+                        <option value="entertainment">Развлекательные</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Рейтинг *</label>
+                    <div class="rating-selector" id="rating-selector">
+                        <span class="rating-star" data-value="1">★</span>
+                        <span class="rating-star" data-value="2">★</span>
+                        <span class="rating-star" data-value="3">★</span>
+                        <span class="rating-star" data-value="4">★</span>
+                        <span class="rating-star" data-value="5">★</span>
+                    </div>
+                    <input type="hidden" id="rating-value" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="review-text">Текст отзыва *</label>
+                    <textarea id="review-text" placeholder="Опишите ваш опыт использования сайта..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="review-tags">Теги (через запятую)</label>
+                    <input type="text" id="review-tags" placeholder="удобство, дизайн, скорость">
+                </div>
+                
+                <button type="submit" class="btn btn-block">Опубликовать отзыв</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно для регистрации -->
+    <div class="modal" id="register-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Регистрация</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="alert alert-success" id="register-success-alert">Регистрация прошла успешно! Теперь вы можете войти.</div>
+            <div class="alert alert-error" id="register-error-alert"></div>
+            
+            <form id="register-form">
+                <div class="form-group">
+                    <label for="reg-username">Имя пользователя *</label>
+                    <input type="text" id="reg-username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reg-email">Email *</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reg-password">Пароль *</label>
+                    <input type="password" id="reg-password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="reg-confirm-password">Подтверждение пароля *</label>
+                    <input type="password" id="reg-confirm-password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-block">Зарегистрироваться</button>
+                
+                <div class="auth-switch">
+                    Уже есть аккаунт? <a id="switch-to-login">Войти</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно для входа -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Вход</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="alert alert-error" id="login-error-alert"></div>
+            
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="login-email">Email *</label>
+                    <input type="email" id="login-email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">Пароль *</label>
+                    <input type="password" id="login-password" required>
+                </div>
+                
+                <button type="submit" class="btn btn-block">Войти</button>
+                
+                <div class="auth-switch">
+                    Нет аккаунта? <a id="switch-to-register">Зарегистрироваться</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Отзывник</h3>
+                    <p>Платформа для обмена мнениями о различных сайтах. Мы ценим ваше мнение и стремимся создать безопасное пространство для обсуждения.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Навигация</h3>
+                    <ul>
+                        <li><a href="#" data-tab="reviews">Главная</a></li>
+                        <li><a href="#" data-tab="about">О проекте</a></li>
+                        <li><a href="#" data-tab="rules">Правила</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <ul>
+                        <li>Email: info@otzivnik.ru</li>
+                        <li>Телефон: +7 (123) 456-78-90</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                &copy; 2023 Отзывник. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // База данных пользователей и отзывов (в реальном приложении это было бы на сервере)
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let reviews = JSON.parse(localStorage.getItem('reviews')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+
+        // Пример данных для демонстрации
+        const sampleReviews = [
+            {
+                id: 1,
+                siteName: "Яндекс",
+                siteUrl: "https://yandex.ru",
+                category: "search",
+                rating: 4,
+                review: "Отличный поисковик с множеством полезных функций. Особенно нравится умная лента новостей и карты.",
+                tags: ["поиск", "новости", "карты"],
+                date: "2023-10-15",
+                authorId: 1,
+                authorName: "Аноним"
+            },
+            {
+                id: 2,
+                siteName: "Wildberries",
+                siteUrl: "https://wildberries.ru",
+                category: "ecommerce",
+                rating: 3,
+                review: "Хороший выбор товаров, но доставка иногда задерживается. Цены конкурентоспособные.",
+                tags: ["шопинг", "одежда", "доставка"],
+                date: "2023-10-10",
+                authorId: 2,
+                authorName: "Аноним"
+            },
+            {
+                id: 3,
+                siteName: "Habr",
+                siteUrl: "https://habr.com",
+                category: "education",
+                rating: 5,
+                review: "Лучший ресурс для IT-специалистов. Много полезных статей и активное сообщество.",
+                tags: ["IT", "программирование", "статьи"],
+                date: "2023-10-05",
+                authorId: 3,
+                authorName: "Аноним"
+            }
+        ];
+
+        // Если нет отзывов в localStorage, добавляем примеры
+        if (reviews.length === 0) {
+            reviews = sampleReviews;
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+        }
+
+        // Функция для генерации ID
+        function generateId() {
+            return Date.now();
+        }
+
+        // Функция для сохранения пользователей в localStorage
+        function saveUsers() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        // Функция для сохранения отзывов в localStorage
+        function saveReviews() {
+            localStorage.setItem('reviews', JSON.stringify(reviews));
+        }
+
+        // Функция для сохранения текущего пользователя
+        function saveCurrentUser(user) {
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+        }
+
+        // Функция для выхода пользователя
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            updateUI();
+        }
+
+        // Функция для отображения отзывов
+        function displayReviews(reviewsToDisplay, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            if (reviewsToDisplay.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>Отзывы не найдены. Попробуйте изменить параметры фильтрации.</p></div>';
+                return;
+            }
+
+            reviewsToDisplay.forEach(review => {
+                const reviewElement = document.createElement('div');
+                reviewElement.className = 'review-card';
+                
+                // Создаем звезды рейтинга
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHtml += i <= review.rating ? '★' : '☆';
+                }
+                
+                // Создаем теги
+                let tagsHtml = '';
+                if (review.tags && review.tags.length > 0) {
+                    tagsHtml = '<div class="review-tags">';
+                    review.tags.forEach(tag => {
+                        tagsHtml += `<span class="tag">${tag}</span>`;
+                    });
+                    tagsHtml += '</div>';
+                }
+
+                // Создаем кнопки действий для собственных отзывов
+                let actionsHtml = '';
+                if (currentUser && review.authorId === currentUser.id) {
+                    actionsHtml = `
+                        <div class="review-actions">
+                            <button class="btn btn-small btn-danger" onclick="deleteReview(${review.id})">Удалить</button>
+                        </div>
+                    `;
+                }
+                
+                reviewElement.innerHTML = `
+                    <div class="review-header">
+                        <div class="review-site">
+                            <a href="${review.siteUrl}" target="_blank">${review.siteName}</a>
+                        </div>
+                        <div class="review-rating">
+                            <span class="rating-stars">${starsHtml}</span>
+                            <span>${review.rating}/5</span>
+                        </div>
+                    </div>
+                    <div class="review-content">
+                        <p>${review.review}</p>
+                    </div>
+                    <div class="review-footer">
+                        <span>${review.authorName} • ${formatDate(review.date)}</span>
+                        <span>${getCategoryName(review.category)}</span>
+                    </div>
+                    ${tagsHtml}
+                    ${actionsHtml}
+                `;
+                
+                container.appendChild(reviewElement);
+            });
+        }
+
+        // Функция для удаления отзыва
+        function deleteReview(reviewId) {
+            if (confirm('Вы уверены, что хотите удалить этот отзыв?')) {
+                reviews = reviews.filter(review => review.id !== reviewId);
+                saveReviews();
+                updateReviewsDisplay();
+                updateProfileStats();
+            }
+        }
+
+        // Функция для форматирования даты
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('ru-RU', options);
+        }
+
+        // Функция для получения названия категории
+        function getCategoryName(category) {
+            const categories = {
+                'ecommerce': 'Электронная коммерция',
+                'social': 'Социальные сети',
+                'news': 'Новостные порталы',
+                'education': 'Образовательные',
+                'entertainment': 'Развлекательные',
+                'search': 'Поисковые системы',
+                'other': 'Другое'
+            };
+            
+            return categories[category] || category;
+        }
+
+        // Функция для фильтрации отзывов
+        function filterReviews() {
+            const categoryFilter = document.getElementById('category').value;
+            const ratingFilter = parseInt(document.getElementById('rating').value) || 0;
+            const searchFilter = document.getElementById('search').value.toLowerCase();
+            
+            let filteredReviews = [...reviews];
+            
+            // Применяем фильтры
+            if (categoryFilter) {
+                filteredReviews = filteredReviews.filter(review => review.category === categoryFilter);
+            }
+            
+            if (ratingFilter > 0) {
+                filteredReviews = filteredReviews.filter(review => review.rating >= ratingFilter);
+            }
+            
+            if (searchFilter) {
+                filteredReviews = filteredReviews.filter(review => 
+                    review.siteName.toLowerCase().includes(searchFilter)
+                );
+            }
+            
+            displayReviews(filteredReviews, 'reviews-container');
+        }
+
+        // Функция для отображения моих отзывов
+        function displayMyReviews() {
+            if (!currentUser) {
+                document.getElementById('my-reviews-container').innerHTML = '<div class="empty-state"><p>Войдите, чтобы просмотреть свои отзывы.</p></div>';
+                return;
+            }
+            
+            const myReviews = reviews.filter(review => review.authorId === currentUser.id);
+            displayReviews(myReviews, 'my-reviews-container');
+        }
+
+        // Функция для обновления статистики в личном кабинете
+        function updateProfileStats() {
+            if (!currentUser) return;
+            
+            const userReviews = reviews.filter(review => review.authorId === currentUser.id);
+            const reviewsCount = userReviews.length;
+            
+            // Вычисляем средний рейтинг
+            let avgRating = 0;
+            if (reviewsCount > 0) {
+                const totalRating = userReviews.reduce((sum, review) => sum + review.rating, 0);
+                avgRating = (totalRating / reviewsCount).toFixed(1);
+            }
+            
+            // Находим самый популярный тег
+            let popularTag = '-';
+            if (reviewsCount > 0) {
+                const tagCounts = {};
+                userReviews.forEach(review => {
+                    if (review.tags) {
+                        review.tags.forEach(tag => {
+                            tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+                        });
+                    }
+                });
+                
+                const maxCount = Math.max(...Object.values(tagCounts));
+                popularTag = Object.keys(tagCounts).find(tag => tagCounts[tag] === maxCount) || '-';
+            }
+            
+            // Обновляем DOM
+            document.getElementById('stat-reviews').textContent = reviewsCount;
+            document.getElementById('stat-avg-rating').textContent = avgRating;
+            document.getElementById('stat-popular-tag').textContent = popularTag;
+            
+            // Обновляем информацию о пользователе
+            document.getElementById('profile-username').textContent = currentUser.username;
+            document.getElementById('profile-email').textContent = currentUser.email;
+            document.getElementById('profile-reg-date').textContent = formatDate(currentUser.registrationDate);
+            document.getElementById('profile-avatar').textContent = currentUser.username.charAt(0).toUpperCase();
+            
+            // Отображаем отзывы в личном кабинете
+            displayReviews(userReviews, 'profile-reviews-container');
+        }
+
+        // Функция для добавления нового отзыва
+        function addReview(event) {
+            event.preventDefault();
+            
+            if (!currentUser) {
+                alert('Для добавления отзыва необходимо войти в систему.');
+                return;
+            }
+            
+            const siteName = document.getElementById('site-name').value;
+            const siteUrl = document.getElementById('site-url').value;
+            const category = document.getElementById('site-category').value;
+            const rating = parseInt(document.getElementById('rating-value').value);
+            const reviewText = document.getElementById('review-text').value;
+            const tagsInput = document.getElementById('review-tags').value;
+            
+            // Проверяем, что все обязательные поля заполнены
+            if (!siteName || !siteUrl || !category || !rating || !reviewText) {
+                document.getElementById('error-alert').style.display = 'block';
+                return;
+            }
+            
+            // Обрабатываем теги
+            const tags = tagsInput ? tagsInput.split(',').map(tag => tag.trim()) : [];
+            
+            // Создаем новый отзыв
+            const newReview = {
+                id: generateId(),
+                siteName,
+                siteUrl,
+                category,
+                rating,
+                review: reviewText,
+                tags,
+                date: new Date().toISOString().split('T')[0],
+                authorId: currentUser.id,
+                authorName: currentUser.username
+            };
+            
+            // Добавляем отзыв в список
+            reviews.unshift(newReview);
+            saveReviews();
+            
+            // Показываем сообщение об успехе
+            document.getElementById('success-alert').style.display = 'block';
+            document.getElementById('error-alert').style.display = 'none';
+            
+            // Очищаем форму
+            document.getElementById('review-form').reset();
+            resetRatingStars();
+            
+            // Закрываем модальное окно через 2 секунды
+            setTimeout(() => {
+                document.getElementById('review-modal').style.display = 'none';
+                document.getElementById('success-alert').style.display = 'none';
+                
+                // Обновляем список отзывов
+                updateReviewsDisplay();
+                updateProfileStats();
+            }, 2000);
+        }
+
+        // Функция для регистрации пользователя
+        function registerUser(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('reg-username').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            
+            // Проверяем, что все поля заполнены
+            if (!username || !email || !password || !confirmPassword) {
+                document.getElementById('register-error-alert').textContent = 'Пожалуйста, заполните все поля.';
+                document.getElementById('register-error-alert').style.display = 'block';
+                return;
+            }
+            
+            // Проверяем совпадение паролей
+            if (password !== confirmPassword) {
+                document.getElementById('register-error-alert').textContent = 'Пароли не совпадают.';
+                document.getElementById('register-error-alert').style.display = 'block';
+                return;
+            }
+            
+            // Проверяем, что пользователь с таким email не существует
+            const existingUser = users.find(user => user.email === email);
+            if (existingUser) {
+                document.getElementById('register-error-alert').textContent = 'Пользователь с таким email уже существует.';
+                document.getElementById('register-error-alert').style.display = 'block';
+                return;
+            }
+            
+            // Создаем нового пользователя
+            const newUser = {
+                id: generateId(),
+                username,
+                email,
+                password, // В реальном приложении пароль должен быть хеширован
+                registrationDate: new Date().toISOString().split('T')[0]
+            };
+            
+            // Добавляем пользователя в базу
+            users.push(newUser);
+            saveUsers();
+            
+            // Показываем сообщение об успехе
+            document.getElementById('register-success-alert').style.display = 'block';
+            document.getElementById('register-error-alert').style.display = 'none';
+            
+            // Очищаем форму
+            document.getElementById('register-form').reset();
+            
+            // Закрываем модальное окно через 2 секунды
+            setTimeout(() => {
+                document.getElementById('register-modal').style.display = 'none';
+                document.getElementById('register-success-alert').style.display = 'none';
+                
+                // Показываем окно входа
+                document.getElementById('login-modal').style.display = 'flex';
+            }, 2000);
+        }
+
+        // Функция для входа пользователя
+        function loginUser(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Проверяем, что все поля заполнены
+            if (!email || !password) {
+                document.getElementById('login-error-alert').textContent = 'Пожалуйста, заполните все поля.';
+                document.getElementById('login-error-alert').style.display = 'block';
+                return;
+            }
+            
+            // Ищем пользователя
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (!user) {
+                document.getElementById('login-error-alert').textContent = 'Неверный email или пароль.';
+                document.getElementById('login-error-alert').style.display = 'block';
+                return;
+            }
+            
+            // Сохраняем текущего пользователя
+            saveCurrentUser(user);
+            
+            // Закрываем модальное окно
+            document.getElementById('login-modal').style.display = 'none';
+            document.getElementById('login-error-alert').style.display = 'none';
+            
+            // Очищаем форму
+            document.getElementById('login-form').reset();
+            
+            // Обновляем интерфейс
+            updateUI();
+        }
+
+        // Функция для работы с рейтингом
+        function setupRatingStars() {
+            const stars = document.querySelectorAll('.rating-star');
+            const ratingValue = document.getElementById('rating-value');
+            
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const value = parseInt(star.getAttribute('data-value'));
+                    ratingValue.value = value;
+                    
+                    // Обновляем отображение звезд
+                    stars.forEach(s => {
+                        if (parseInt(s.getAttribute('data-value')) <= value) {
+                            s.classList.add('selected');
+                        } else {
+                            s.classList.remove('selected');
+                        }
+                    });
+                });
+            });
+        }
+
+        // Функция для сброса звезд рейтинга
+        function resetRatingStars() {
+            const stars = document.querySelectorAll('.rating-star');
+            const ratingValue = document.getElementById('rating-value');
+            
+            ratingValue.value = '';
+            stars.forEach(star => {
+                star.classList.remove('selected');
+            });
+        }
+
+        // Функция для обновления отображения отзывов
+        function updateReviewsDisplay() {
+            filterReviews();
+            displayMyReviews();
+        }
+
+        // Функция для обновления интерфейса в зависимости от состояния пользователя
+        function updateUI() {
+            const authButtons = document.getElementById('auth-buttons');
+            const userInfo = document.getElementById('user-info');
+            const username = document.getElementById('username');
+            const userAvatar = document.getElementById('user-avatar');
+            const addReviewBtn = document.getElementById('add-review-btn');
+            const profileTab = document.getElementById('profile-tab');
+            
+            if (currentUser) {
+                authButtons.style.display = 'none';
+                userInfo.style.display = 'flex';
+                username.textContent = currentUser.username;
+                userAvatar.textContent = currentUser.username.charAt(0).toUpperCase();
+                addReviewBtn.style.display = 'flex';
+                profileTab.style.display = 'flex';
+                
+                // Обновляем статистику в личном кабинете
+                updateProfileStats();
+            } else {
+                authButtons.style.display = 'flex';
+                userInfo.style.display = 'none';
+                addReviewBtn.style.display = 'none';
+                profileTab.style.display = 'none';
+                
+                // Если открыта вкладка личного кабинета, переключаем на отзывы
+                if (document.getElementById('profile-tab').classList.contains('active')) {
+                    document.querySelector('.tab[data-tab="reviews"]').click();
+                }
+            }
+            
+            updateReviewsDisplay();
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', () => {
+            // Обновляем интерфейс
+            updateUI();
+            
+            // Настраиваем обработчики событий
+            document.getElementById('apply-filters').addEventListener('click', filterReviews);
+            document.getElementById('reset-filters').addEventListener('click', () => {
+                document.getElementById('category').value = '';
+                document.getElementById('rating').value = '0';
+                document.getElementById('search').value = '';
+                filterReviews();
+            });
+            
+            // Модальное окно для добавления отзыва
+            document.getElementById('add-review-btn').addEventListener('click', () => {
+                if (!currentUser) {
+                    document.getElementById('login-modal').style.display = 'flex';
+                    return;
+                }
+                document.getElementById('review-modal').style.display = 'flex';
+                resetRatingStars();
+            });
+            
+            // Закрытие модальных окон
+            document.querySelectorAll('.close-modal').forEach(button => {
+                button.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                    document.querySelectorAll('.alert').forEach(alert => {
+                        alert.style.display = 'none';
+                    });
+                });
+            });
+            
+            // Обработчик отправки формы отзыва
+            document.getElementById('review-form').addEventListener('submit', addReview);
+            
+            // Обработчик отправки формы регистрации
+            document.getElementById('register-form').addEventListener('submit', registerUser);
+            
+            // Обработчик отправки формы входа
+            document.getElementById('login-form').addEventListener('submit', loginUser);
+            
+            // Переключение между регистрацией и входом
+            document.getElementById('switch-to-login').addEventListener('click', () => {
+                document.getElementById('register-modal').style.display = 'none';
+                document.getElementById('login-modal').style.display = 'flex';
+            });
+            
+            document.getElementById('switch-to-register').addEventListener('click', () => {
+                document.getElementById('login-modal').style.display = 'none';
+                document.getElementById('register-modal').style.display = 'flex';
+            });
+            
+            // Кнопки авторизации в шапке
+            document.getElementById('login-btn').addEventListener('click', () => {
+                document.getElementById('login-modal').style.display = 'flex';
+            });
+            
+            document.getElementById('register-btn').addEventListener('click', () => {
+                document.getElementById('register-modal').style.display = 'flex';
+            });
+            
+            // Кнопка личного кабинета
+            document.getElementById('profile-btn').addEventListener('click', () => {
+                document.querySelector('.tab[data-tab="profile"]').click();
+            });
+            
+            // Кнопка выхода
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            
+            // Настраиваем звезды рейтинга
+            setupRatingStars();
+            
+            // Закрытие модального окна при клике вне его
+            window.addEventListener('click', (event) => {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                    document.querySelectorAll('.alert').forEach(alert => {
+                        alert.style.display = 'none';
+                    });
+                }
+            });
+            
+            // Переключение между вкладками
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Убираем активный класс у всех вкладок
+                    document.querySelectorAll('.tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    
+                    // Добавляем активный класс текущей вкладке
+                    this.classList.add('active');
+                    
+                    // Скрываем все содержимое вкладок
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Показываем содержимое текущей вкладки
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
